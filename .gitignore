@@ -1,0 +1,8 @@
+# Only the files marked with "!" below are published. Work notes, materials,
+# the prototype folder and test tools stay on this PC.
+/*
+!/.gitignore
+!/JapaneseBuildCheckerForWeb.user.js
+!/README.txt
+!/LICENSE
+!/CHANGELOG.txt
