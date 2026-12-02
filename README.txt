@@ -1,4 +1,4 @@
-Japanese Build Checker for Web
+Pob.cool（勝手に！）日本語翻訳ツール
 ========================================
 
 pob.cool(ブラウザで動く Path of Building)の、Path of Exile 1 用の画面を日本語で表示するツールです。
@@ -6,7 +6,7 @@ pob.cool(ブラウザで動く Path of Building)の、Path of Exile 1 用の画�
 PC に Path of Building をインストールしなくても、ブラウザでビルドの攻撃力と防御力を日本語で確認できます。
 
 この機能を動作させるために、別途ブラウザ用の拡張機能(Tampermonkey)を使用します。
-Japanese Build Checker for Web は、その拡張機能の土台を利用して動作するスクリプトです。
+Pob.cool（勝手に！）日本語翻訳ツールは、その拡張機能の土台を利用して動作するスクリプトです。
 
 
 ■ できること
@@ -33,13 +33,14 @@ Japanese Build Checker for Web は、その拡張機能の土台を利用して�
    ① ブラウザの一番上のアドレス欄に chrome://extensions(Edge は edge://extensions)を入力して、Enter キーを押す
    ② Tampermonkey の「詳細」ボタンを押す
    ③ 「ユーザー スクリプトを許可する」の右のスイッチを押して、青くする
-3. Japanese Build Checker for Web をインストールする
+3. Pob.cool（勝手に！）日本語翻訳ツールをインストールする
    ① 下のアドレスをコピーして、ブラウザの一番上のアドレス欄に貼り付け、Enter キーを押す
       https://raw.githubusercontent.com/hanzoh-games/JapaneseBuildCheckerForWeb/main/JapaneseBuildCheckerForWeb.user.js
    ② 開いた Tampermonkey の画面の「インストール」ボタンを押す
+      ・Tampermonkey の画面では、プログラム名の「Japanese Build Checker for Web」と表示されます
 
 「全部のサイトのデータの読み取りと変更」と表示されても大丈夫です
-これは Tampermonkey が、いろいろなサイト用の機能を動かせる道具だから表示されます。Japanese Build Checker for Web が動くのは pob.cool だけで、他のサイトでは何もしません。
+これは Tampermonkey が、いろいろなサイト用の機能を動かせる道具だから表示されます。Pob.cool（勝手に！）日本語翻訳ツールが動くのは pob.cool だけで、他のサイトでは何もしません。
 
 
 ■ 最初にすること
@@ -70,7 +71,7 @@ Japanese Build Checker for Web は、その拡張機能の土台を利用して�
 
 ■ 更新について
 
-Japanese Build Checker for Web が新しくなると、Tampermonkey が自動で入れ替えます(Tampermonkey の初期設定では、約1日ごとに確認します)。開いたままの pob.cool の画面では、F5 キーを押して読み込み直してください。
+Pob.cool（勝手に！）日本語翻訳ツールが新しくなると、Tampermonkey が自動で入れ替えます(Tampermonkey の初期設定では、約1日ごとに確認します)。開いたままの pob.cool の画面では、F5 キーを押して読み込み直してください。
 
 
 ■ 困った時
@@ -86,7 +87,7 @@ Japanese Build Checker for Web が新しくなると、Tampermonkey が自動で
 
 ■ データについて
 
-Japanese Build Checker for Web には、ゲームデータが入っていません。ゲームの言葉の日本語は、利用者のブラウザが次の公開データ(GitHub)を取得して使います。利用者の情報をどこかへ送ることはありません。ゲームのファイルを読んだり、書き換えたりすることもありません。
+Pob.cool（勝手に！）日本語翻訳ツールには、ゲームデータが入っていません。ゲームの言葉の日本語は、利用者のブラウザが次の公開データ(GitHub)を取得して使います。利用者の情報をどこかへ送ることはありません。ゲームのファイルを読んだり、書き換えたりすることもありません。
 
 ・RePoE(ゲームの文の英語と日本語): https://github.com/repoe-fork
 
@@ -97,7 +98,7 @@ Japanese Build Checker for Web には、ゲームデータが入っていませ�
 貼り付けた装備の文の見出しの日本語は、次の物に合わせています。
 ・Sidekick: https://github.com/Sidekick-Poe/Sidekick
 
-Japanese Build Checker for Web は、Grinding Gear Games とは関係ありません。また、Path of Building Community と pob.cool の公式の物ではありません。
+Pob.cool（勝手に！）日本語翻訳ツールは、Grinding Gear Games とは関係ありません。また、Path of Building Community と pob.cool の公式の物ではありません。
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
 

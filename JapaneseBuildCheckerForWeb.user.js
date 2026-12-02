@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Japanese Build Checker for Web
 // @namespace    https://github.com/hanzoh-games/JapaneseBuildCheckerForWeb
-// @version      0.12.0
+// @version      0.12.1
 // @description  pob.cool の Path of Building(Path of Exile 1)を日本語で表示します。アイテム・ジェム・パッシブの名前と効果の文、左の一覧の数値、マウスカーソルを合わせた時のウィンドウ、メニューなど、全ての画面の言葉を日本語にし、日本語の名前でも検索できるようにします。ゲームの言葉の日本語データは、RePoE から利用者のブラウザが取得します。
 // @author       hanzoh-games
 // @license      MIT
@@ -74,7 +74,7 @@
 //    マウスを乗せた時の窓は、一覧の外に出す(ListControl.lua)。窓が画面の右に入らない時は、窓を出した元の物ごと Items 画面を左へずらし、
 //    窓が消えたら戻す(ItemsTab.lua・Tooltip.lua。ずらした後もマウスが元の物の上にあることにする: ListControl.lua・DropDownControl.lua・Control.lua)。
 //    ツリーの窓は、ノードと反対側の上の端に出す(PassiveTreeView.lua)。
-// 10. 起動中は、画面の上に帯(題「Pob.cool日本語翻訳ツール(POE1 用) ver〜」)を表示し、読み込みの進み具合と、利用者への知らせ
+// 10. 起動中は、画面の上に帯(題「Pob.cool（勝手に！）日本語翻訳ツール(POE1 用) ver〜」)を表示し、読み込みの進み具合と、利用者への知らせ
 //     (メモリの量・アプリ版の PoB との違い)を表示する。PoB の準備ができたら「準備ができました」にし、OK を押すまで表示する。
 //     pob.cool の最初のページの「Start for Path of Exile 1」から
 //     開いた時(ページを開き直さずに /poe1 に変わる)も、broker を作る時に帯を出す。入力の表示などの POE1 の画面だけの物も、毎回アドレスで決める。
@@ -333,6 +333,7 @@ Tip: Hold Shift or Ctrl to hide this tooltip.	ヒント: Shift キーか Ctrl �
 Tip: Hold Ctrl to hide this tooltip.	ヒント: Ctrl キーを押している間は、この窓を隠します。	ツリーの窓
 Tip: Press Ctrl+C to copy this node's text.	ヒント: Ctrl+C キーで、このノードの文をコピーします。	ツリーの窓
 Tip: Right click to select a different effect	ヒント: 右クリックで、別の効果を選択します。	ツリーの窓
+Tip: Right click to edit the runegraft for this node	ヒント: 右クリックで、このノードのルーングラフトを編集します。	ツリーの窓(マスタリー。ルーングラフトは公式の日本語)
 Tip: Right click this socket to go to the items page and choose the jewel for this socket.	ヒント: このソケットを右クリックすると、アイテムの画面に移動して、このソケットのジュエルを選択できます。	ツリーの窓
 Tip: To reach this node by a different path, hold Shift, then trace the path and click this node	ヒント: 別の道でこのノードまで割り当てるには、Shift キーを押しながら道をなぞり、このノードを押します。	ツリーの窓
 Tip: Hold Shift to display a tooltip for the granted skill.	ヒント: Shift キーを押している間は、付与されるスキルの説明を表示します。	装備の窓
@@ -423,6 +424,10 @@ Flask 2	フラスコ2	装備の窓・Items 画面
 Flask 3	フラスコ3	装備の窓・Items 画面
 Flask 4	フラスコ4	装備の窓・Items 画面
 Flask 5	フラスコ5	装備の窓・Items 画面
+Head	頭部	Items 画面(Wickerman の欄。公式の臓器の種類の名前。poedb の日本語の臓器のページで確かめた)
+Body	胴体	Items 画面(Wickerman の欄。公式の臓器の種類の名前)
+Arm	腕	Items 画面(Wickerman の欄。公式の臓器の種類の名前)
+Leg	足	Items 画面(Wickerman の欄。公式の臓器の種類の名前)
 One Handed Sword	片手剣	装備の窓(武器の種類)
 One Handed Axe	片手斧	装備の窓(武器の種類)
 One Handed Mace	片手メイス	装備の窓(武器の種類)
@@ -967,7 +972,7 @@ Copy and use	コピーして使う	比較画面
 Open	開く	比較画面
 Compare with:	比較対象:	比較画面
 Tree set:	ツリーセット:	比較画面
-Skill set:	スキルセット:	比較画面
+Skill set:	スキル構成:	比較画面・Skills 画面(Skills 画面の欄の左に入る長さにした。「スキルセット:」は頭の字が欠けた)
 Item set:	装備セット:	比較画面
 Config set:	条件セット:	比較画面・条件設定画面
 Skill:	スキル:	比較画面
@@ -3052,7 +3057,7 @@ Herald	ヘラルド	計算画面(内訳のスキルの種類)
 Link	リンク	計算画面(内訳のスキルの種類)
 Name (optional):	名前(任意):	比較画面(窓の入力欄)
 You can use Ctrl +/- (or Ctrl+Scroll) to zoom in and out and Ctrl+0 to reset.\nThis field also supports different colors.  Using the caret symbol (^) followed by a Hex code or a number (0-9) will set the color.\nBelow are some common color codes PoB uses:	Ctrl +/-(または Ctrl+ホイール)で拡大・縮小、Ctrl+0 で元の大きさに戻します。\nこの欄では色も使えます。キャレット記号(^)の後に16進数のコードか数字(0〜9)を付けると、色が変わります。\nPoB でよく使う色のコード:	メモ画面(3行の説明)
-To import a build it must be exported with "Export support" enabled in the import/export tab\nAuras with the highest effect will take priority, your curses will take priority over a support's\n\nAll of these effects can be found in the Calcs tab	読み込むビルドは、読み込み/書き出し画面で「支援も書き出す」にチェックマークを入れて書き出してください。\n効果が一番高いオーラが優先されます。呪いは、味方の物よりプレイヤーの物が優先されます。\n\nこれらの効果は全て、計算画面で確かめられます。	パーティー画面(説明。行の頭の字下げを除いた文)
+To import a build it must be exported with "Export support" enabled in the import/export tab\nAuras with the highest effect will take priority, your curses will take priority over a support's\n\nAll of these effects can be found in the Calcs tab	読み込むビルドは、読み込み/書き出し画面で\n「支援も書き出す」にチェックマークを入れて書き出してください。\n効果が一番高いオーラが優先されます。呪いは、味方の物よりプレイヤーの物が優先されます。\n\nこれらの効果は全て、計算画面で確かめられます。	パーティー画面(説明。行の頭の字下げを除いた文)
 Application options	アプリの設定	設定画面(見出し)
 Build-related options	ビルドの設定	設定画面(見出し)
 Based on Openarl's Path of Building	Openarl の Path of Building を元にしています	ヘルプ画面
@@ -4064,6 +4069,29 @@ end
 -- 文を折り返す所(Main.lua の main:WrapString を書き換えた所から使う): 英語の文を先に日本語にして、日本語の文を字で折り返す
 -- (英語の単語で折り返した後では、切れた英語の文を日本語にできないため)。日本語にならない文は nil を返し、PoB の折り返しを使う
 local wrapCache = {}
+-- 行の頭に置かない字(禁則)。折り返す所の次の字がこれらの時は、前の行の最後の字も一緒に次の行へ送る
+-- (2026-12-03 パーティー画面で「。」だけが次の行に出た)
+local JBC_NO_START = {}
+for c in ("。、，．・：；？！」』）】〕〉》ー々ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ)]}:;,.!?%"):gmatch("[\1-\127\194-\244][\128-\191]*") do JBC_NO_START[c] = true end
+-- 行の終わりに置かない字(開きかっこ)は、次の行へ送る
+local JBC_NO_END = {}
+for c in ("「『（【〔〈《([{"):gmatch("[\1-\127\194-\244][\128-\191]*") do JBC_NO_END[c] = true end
+-- 行の最後の1字。色の印で終わる時・空白の時・送ると行が空になる時は nil(送らない)
+local function jbcLastChar(s)
+  if s:match("%^%d$") or s:match("%^x%x%x%x%x%x%x$") then return nil end
+  local j = #s
+  while j > 0 do
+    local b = s:byte(j)
+    if b < 128 or b >= 192 then break end
+    j = j - 1
+  end
+  if j < 1 then return nil end
+  local c = s:sub(j)
+  if c == " " then return nil end
+  local rest = s:sub(1, j - 1):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")
+  if rest == "" then return nil end
+  return c
+end
 JBC_WrapJa = function(str, height, width)
   if type(str) ~= "string" or str == "" then return nil end
   local key = str .. "\0" .. tostring(height) .. "\0" .. tostring(width)
@@ -4090,8 +4118,16 @@ JBC_WrapJa = function(str, height, width)
         lines[#lines + 1] = cur
         cur = color
       elseif cur:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "") ~= "" and dsw(height, "VAR", cur .. ch) > width then
+        -- 禁則: 次の字が行の頭に置かない字なら、前の行の最後の字も送る。前の行が開きかっこで終わるなら、それも送る
+        local carry = ""
+        if JBC_NO_START[ch] then
+          local last = jbcLastChar(cur)
+          if last then cur = cur:sub(1, #cur - #last); carry = last end
+        end
+        local last2 = jbcLastChar(cur)
+        if last2 and JBC_NO_END[last2] then cur = cur:sub(1, #cur - #last2); carry = last2 .. carry end
         lines[#lines + 1] = cur
-        cur = color .. (ch == " " and "" or ch)
+        cur = color .. carry .. (ch == " " and "" or ch)
       else
         cur = cur .. ch
       end
@@ -6617,11 +6653,11 @@ end
 
   // ---------------------------------------------------------------------------
   // 起動中の帯(POE1 の画面だけ): 読み込みの進み具合と、利用者への知らせ(メモリ・アプリ版との違い)を、画面の上に表示する。
-  // PoB のビルドの画面が出たら「準備ができました」にし、OK を押すまで表示する(2026-12-03 ユーザーの指示。題は「Pob.cool日本語翻訳ツール」)
+  // PoB のビルドの画面が出たら「準備ができました」にし、OK を押すまで表示する(2026-12-03 ユーザーの指示。題は「Pob.cool（勝手に！）日本語翻訳ツール」)
   // ---------------------------------------------------------------------------
   // スクリプトの Version(帯の題の後ろに表示する)。Tampermonkey が教える値を使い、教えない時は、この値を使う
   // (上の @version を変える時は、ここも同じ値に変える)
-  const SCRIPT_VERSION = (typeof GM_info !== 'undefined' && GM_info && GM_info.script && GM_info.script.version) || '0.12.0';
+  const SCRIPT_VERSION = (typeof GM_info !== 'undefined' && GM_info && GM_info.script && GM_info.script.version) || '0.12.1';
   // 帯に表示する知らせ(どの利用者のビルドでも通じる言葉で書く)
   const BAR_NOTES = [
     'Web 版の PoB は、メモリを 2〜3GB 程度使用します。メモリを空ける時は、このタブを閉じてください。',
@@ -6671,7 +6707,7 @@ end
       + 'background:rgba(31,41,51,0.96);border:3px solid #f7a400;border-radius:8px;color:#fff;font:18px/1.5 sans-serif;text-align:center;box-sizing:border-box;';
     // 1行目: 題・どのゲーム用か(将来 POE2 用も作るため)・スクリプトの Version
     const head = document.createElement('div');
-    head.textContent = 'Pob.cool日本語翻訳ツール(POE1 用) ver' + SCRIPT_VERSION;
+    head.textContent = 'Pob.cool（勝手に！）日本語翻訳ツール(POE1 用) ver' + SCRIPT_VERSION;
     head.style.cssText = 'font-size:15px;color:#ffd54f;margin-bottom:6px;';
     const text = document.createElement('div');
     const track = document.createElement('div');
