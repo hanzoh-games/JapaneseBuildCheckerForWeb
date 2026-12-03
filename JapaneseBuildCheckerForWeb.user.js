@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Japanese Build Checker for Web
 // @namespace    https://github.com/hanzoh-games/JapaneseBuildCheckerForWeb
-// @version      0.12.1
-// @description  pob.cool の Path of Building(Path of Exile 1)を日本語で表示します。アイテム・ジェム・パッシブの名前と効果の文、左の一覧の数値、マウスカーソルを合わせた時のウィンドウ、メニューなど、全ての画面の言葉を日本語にし、日本語の名前でも検索できるようにします。ゲームの言葉の日本語データは、RePoE から利用者のブラウザが取得します。
+// @version      0.13.0
+// @description  pob.cool の Path of Building(Path of Exile 1・Path of Exile 2)を日本語で表示します。アイテム・ジェム・パッシブの名前と効果の文、左の一覧の数値、マウスカーソルを合わせた時のウィンドウ、メニューなど、全ての画面の言葉を日本語にし、日本語の名前でも検索できるようにします。ゲームの言葉の日本語データは、RePoE から利用者のブラウザが取得します(Path of Exile 2 のゲームの言葉は、公式の日本語データが公開されるまで英語で表示します)。
 // @author       hanzoh-games
 // @license      MIT
 // @match        https://pob.cool/*
@@ -58,7 +58,8 @@
 //    PoB の Version が変わって同じ文が無いファイルは、書き換えない(Launch.lua だけは必ず書き換える)。
 // 7. 左の一覧の大事な行に★、弱い値に▼を付け(案C)、窓の「〜した場合:」の下に総合 DPS と耐久値の変化を1行で出す(案D)。
 //    ヒット DPS と総合 DPS の★の行にマウスを乗せると、数字の意味の説明の窓を一覧の右に出す
-//    (PoB の内訳の窓と重なる時は、その下。PoB の一覧が覚えている、マウスを乗せている行(hoveredLine)で決める)。
+//    (PoB の内訳の窓と重なる時は、その下。PoB の一覧が覚えている、マウスを乗せている行(hoveredLine)で決める。
+//    POE2 の PoB の一覧は覚えないので、同じ決め方で、マウスの位置から行を探す)。
 // 8. 右クリックは、その場でできることのメニューを出す(マウスだけで操作できるように。メニューは PoB の画面の中に描く)。
 //    入力欄: 日本語で入力・貼り付け・切り取り・コピー・すべて選択・入力を消す・元に戻す・やり直す(EditControl.lua・GemSelectControl.lua から呼ぶ)。
 //    pob.cool の入力欄は日本語入力の変換を受け取れないので、「日本語で入力」でブラウザの入力欄を出し、「入力」ボタンか Enter キーで1文字ずつ入れる。
@@ -102,13 +103,16 @@
   // ---------------------------------------------------------------------------
   function workerMain(opts) {
     const ORIGIN = self.location.origin + '/';
-    const REPOE = 'https://raw.githubusercontent.com/repoe-fork/repoe-fork.github.io/';
-    const COMMIT_API = 'https://api.github.com/repos/repoe-fork/repoe-fork.github.io/commits?path=data&per_page=1';
+    // どのゲームの PoB か('poe1'・'poe2')。公式データ(RePoE)の置き場所と、保存する対応表の名前を、ゲームごとに分ける
+    const GAME = opts && opts.game === 'poe2' ? 'poe2' : 'poe1';
+    const REPOE_REPO = GAME === 'poe2' ? 'repoe-fork/poe2' : 'repoe-fork/repoe-fork.github.io';
+    const REPOE = 'https://raw.githubusercontent.com/' + REPOE_REPO + '/';
+    const COMMIT_API = 'https://api.github.com/repos/' + REPOE_REPO + '/commits?path=data&per_page=1';
     const CHECK_HOURS = 24;      // RePoE の更新を確かめる間隔(MouseoverDetailViewer と同じ)
     const TABLE_VERSION = '10';  // 対応表の作り方を変えた時に上げる(保存してある古い対応表を作り直す)
     const CACHE_NAME = 'jbc-ja';
-    const KEY_META = ORIGIN + '__jbc/meta';
-    const KEY_TABLES = ORIGIN + '__jbc/tables';
+    const KEY_META = ORIGIN + (GAME === 'poe2' ? '__jbc/poe2/meta' : '__jbc/meta');
+    const KEY_TABLES = ORIGIN + (GAME === 'poe2' ? '__jbc/poe2/tables' : '__jbc/tables');
     const origFetch = self.fetch.bind(self);
     const bc = new BroadcastChannel('jbc-status');
     const say = (m) => { try { bc.postMessage(m); } catch (e) { /* 知らせられなくても続ける */ } };
@@ -3091,6 +3095,257 @@ Path of Exile authorization failed	Path of Exile の認証に失敗しました	
 Path of Exile authorization did not update the application session	認証が反映されませんでした	読み込み/書き出し画面(pob.cool のログインのエラー。欄に入る短い言葉)
 Auth0 token did not contain a PoE access token	ログインの情報に認証の情報がありません	読み込み/書き出し画面(pob.cool のログインのエラー。欄に入る短い言葉)
 Error retrieving character list, try again (Response code: 429)	取得の回数が多すぎて断られました(応答コード: 429)	読み込み/書き出し画面(GGG の取得の回数の制限)
+Delete Unused	未使用を削除	POE2: Items 画面(このビルドの装備一覧)
+Custom:	カスタム:	POE2: Items 画面
+Copy Trade URL	トレードの URL をコピー	POE2: Tree 画面(ジュエルの一覧)
+Copy Next Trade URL	次のトレードの URL をコピー	POE2: Tree 画面(ジュエルの一覧)
+Search Results:	検索結果:	POE2: Tree 画面
+Show All	全て表示	POE2: ビルドの画面
+Delete Skill Set	スキル構成を削除	POE2: Skills 画面(スキル構成の窓)
+Delete Loadout	構成を削除	POE2: 上の帯(構成の管理の窓)
+Rename Loadout	構成の名前を変更	POE2: 上の帯(構成の管理の窓)
+Copy Loadout	構成をコピー	POE2: 上の帯(構成の管理の窓)
+New/Copy Custom	個別に作成・コピー	POE2: 上の帯(構成の管理の窓。ボタンの幅に入る言葉)
+Copy from Tree:	ツリーからコピー:	POE2: 上の帯(構成の管理の窓)
+Copy from Item Set:	装備セットからコピー:	POE2: 上の帯(構成の管理の窓)
+Copy from Skill Set:	スキル構成からコピー:	POE2: 上の帯(構成の管理の窓)
+Copy from Config Set:	条件セットからコピー:	POE2: 上の帯(構成の管理の窓)
+Distance to enemy:	敵との距離:	POE2: 条件設定画面
+Updates are limited to once per hour and not necessary more than once per day	更新は1時間に1回までです。1日に2回以上更新する必要はありません。	POE2: トレードの窓(通貨の換算レートの説明)
+To start importing a character, select your character's realm:	キャラクターを読み込むには、キャラクターの機種を選択してください:	POE2: 読み込み/書き出し画面
+Note: \x60count\x60 numeric value scales the DPS of associated skill by a scalar.	注意: 「数」の値は、そのスキルの DPS に掛ける倍率です。	POE2: Skills 画面
+World area not found:	エリアが見つかりません:	POE2: スペクターの窓
+{} Warnings	警告 {}件	左の一覧の下(注意の数)
+You have too many passive points allocated	パッシブポイントを割り当てすぎています	左の一覧の下(注意の窓)
+You have too many ascendancy points allocated	アセンダンシーポイントを割り当てすぎています	左の一覧の下(注意の窓)
+You have too many secondary ascendancy points allocated	2つ目のアセンダンシーのポイントを割り当てすぎています	左の一覧の下(注意の窓)
+You do not have enough {} to use: {*}	{}が足りないため、使用できません: {}	左の一覧の下(注意の窓)
+You do not have enough {}% to use: {*}	{}の割合が足りないため、使用できません: {}	左の一覧の下(注意の窓)
+Energy Shield and Mana	エナジーシールドとマナ	左の一覧の下(注意の窓)
+You have more than one Aspect skill active	アスペクトスキルが2つ以上有効になっています	左の一覧の下(注意の窓)
+You are exceeding jewel limit with the jewel {*}	ジュエルの装備数の上限を超えています: {}	左の一覧の下(注意の窓)
+You have too many gems in your {} slot	{}の欄のジェムが多すぎます	左の一覧の下(注意の窓)
+You have too many gems in your {*} socket group	ソケットグループ「{}」のジェムが多すぎます	POE2: 左の一覧の下(注意の窓)
+You have eligible items missing an anoint: {*}	アノイントできるのに、アノイントしていない装備があります: {}	左の一覧の下(注意の窓)
+{} exceeds in game limit	{} がゲームの上限を超えています	左の一覧の下(注意の窓)
+Minion Bleed DPS	ミニオンの出血 DPS	左の一覧の下(注意の窓)
+Minion Ignite DPS	ミニオンの発火 DPS	左の一覧の下(注意の窓)
+Minion Poison dps	ミニオンの毒 DPS	左の一覧の下(注意の窓)
+You do not meet the Strength requirement of {*}	筋力が足りないため、{}を使用できません	左の一覧の下(注意の窓)
+You do not meet the Dexterity requirement of {*}	器用さが足りないため、{}を使用できません	左の一覧の下(注意の窓)
+You do not meet the Intelligence requirement of {*}	知性が足りないため、{}を使用できません	左の一覧の下(注意の窓)
+You do not meet the Omniscience requirement of {*}	オムニセンスが足りないため、{}を使用できません	左の一覧の下(注意の窓)
+your total Strength support gems.	筋力のサポートジェムの合計	POE2: 左の一覧の下(注意の窓)
+your total Dexterity support gems.	器用さのサポートジェムの合計	POE2: 左の一覧の下(注意の窓)
+your total Intelligence support gems.	知性のサポートジェムの合計	POE2: 左の一覧の下(注意の窓)
+You do not have enough Accuracy for {}	命中力が足りないため、{}の条件を満たしていません	左の一覧の下(注意の窓)
+Your unreserved Life is below 1	リザーブしていないライフが1未満です	左の一覧の下(注意の窓)
+Your unreserved Mana is negative	リザーブしていないマナが0未満です	左の一覧の下(注意の窓)
+You have allocated {} too many weapon set 1 passives	武器セット1のパッシブを、{}ポイント割り当てすぎています	POE2: 左の一覧の下(注意の窓)
+You have allocated {} too many weapon set 2 passives	武器セット2のパッシブを、{}ポイント割り当てすぎています	POE2: 左の一覧の下(注意の窓)
+You have {} Weapon set 1 passives available	武器セット1のパッシブポイントが、{}ポイント残っています	POE2: 左の一覧の下(注意の窓)
+You have {} Weapon set 2 passives available	武器セット2のパッシブポイントが、{}ポイント残っています	POE2: 左の一覧の下(注意の窓)
+You have too many gem groups allocated. Max allowed is {}. You have {} non-item/non-granted gem groups allocated.	ジェムのグループが多すぎます。上限は{}で、今は{}です(装備などで付与された物を除く)。	POE2: 左の一覧の下(注意の窓)
+Are you sure you want to delete build:\n{*}\nThis cannot be undone.	次のビルドを削除しますか？\n{}\nこの操作は元に戻せません。	ビルドの一覧(削除の確認)
+The folder is not empty.\nAre you sure you want to delete folder:\n{*}\nThis cannot be undone.	フォルダが空ではありません。\n次のフォルダを削除しますか？\n{}\nこの操作は元に戻せません。	ビルドの一覧(削除の確認)
+The folder is not empty.	フォルダが空ではありません。	ビルドの一覧
+Couldn't rename '{*}' to '{*}': {*}	「{}」の名前を「{}」に変更できませんでした: {}	窓
+Couldn't copy build: {*}	ビルドをコピーできませんでした: {}	ビルドの一覧
+Enter the new name for this folder:	このフォルダの新しい名前:	ビルドの一覧
+Enter the new name for this build:	このビルドの新しい名前:	ビルドの一覧
+Confirm Delete	削除の確認	ビルドの一覧
+Confirm Folder Delete	フォルダの削除の確認	ビルドの一覧
+Enter folder name:	フォルダの名前:	ビルドの一覧
+A folder cannot be copied into itself.	フォルダを、そのフォルダの中にコピーすることはできません。	ビルドの一覧
+A folder cannot be moved into itself.	フォルダを、そのフォルダの中に移動することはできません。	ビルドの一覧
+Delete Folder	フォルダを削除	ビルドの一覧
+See All	全て表示	ビルドの一覧
+Similar Builds	似ているビルド	ビルドの一覧
+Sort by Class	クラス順	ビルドの一覧
+Sort by Last Edited	最終更新順	ビルドの一覧
+Game Version	ゲームの Version	ビルドの画面
+Delete Config Set	条件セットを削除	条件設定画面(条件セットの窓)
+Enter name for this config set:	この条件セットの名前:	条件設定画面(条件セットの窓)
+Enter name for this item set:	この装備セットの名前:	Items 画面(装備セットの窓)
+Enter name for this passive tree:	このツリーの名前:	Tree 画面(ツリーの管理の窓)
+Enter name for this skill set:	このスキル構成の名前:	Skills 画面(スキル構成の窓)
+Enter passive tree link:	ツリーのリンクを入力:	Tree 画面(読み込みの窓)
+Passive tree link:	ツリーのリンク:	Tree 画面(書き出しの窓)
+Convert	変換	Tree 画面(Version の変換の窓)
+Copy + Convert	コピーして変換	Tree 画面(Version の変換の窓)
+Building Tree...	計算しています...	Tree 画面(強さの一覧)
+Show Allocated	割り当て済み	Tree 画面(強さの一覧)
+Show Unallocated	未割り当て	Tree 画面(強さの一覧)
+Show Unallocated & Clusters	未割り当てとクラスター	Tree 画面(強さの一覧)
+Node Name	ノードの名前	Tree 画面(強さの一覧)
+Node	ノード	Items 画面
+Points	ポイント	Tree 画面(強さの一覧)
+Per Point	1ポイントあたり	Tree 画面(強さの一覧)
+Add Dexterity	器用さの追加	Tree 画面(タイムレスジュエルの窓)
+Add Strength	筋力の追加	Tree 画面(タイムレスジュエルの窓)
+Abrasive (Attack)	研磨(アタック)	Items 画面(カタリストの欄)
+Accelerating (Speed)	加速(スピード)	Items 画面(カタリストの欄)
+Dextral (Suffix)	右側(接尾)	Items 画面(カタリストの欄)
+Fertile (Life & Mana)	生命力(ライフとマナ)	Items 画面(カタリストの欄)
+Imbued (Caster)	教示(キャスター)	Items 画面(カタリストの欄)
+Intrinsic (Attribute)	本質(能力値)	Items 画面(カタリストの欄)
+Noxious (Physical & Chaos Damage)	有毒(物理と混沌ダメージ)	Items 画面(カタリストの欄)
+Prismatic (Resistance)	プリズム(耐性)	Items 画面(カタリストの欄)
+Sinistral (Prefix)	左側(接頭)	Items 画面(カタリストの欄)
+Tempering (Defense)	焼き直し(防御)	Items 画面(カタリストの欄)
+Turbulent (Elemental)	大荒れ(元素)	Items 画面(カタリストの欄)
+Unstable (Critical)	不安定(クリティカル)	Items 画面(カタリストの欄)
+Life and Mana	ライフとマナ	装備の窓(カタリストの品質)
+Physical and Chaos	物理と混沌	装備の窓(カタリストの品質)
+Add Crucible Modifier to Item	クルーシブルモッドの追加	Items 画面(窓の題)
+Add Crucible mod...	クルーシブル追加...	Items 画面(ボタンの幅に入る言葉)
+Delve Drop-restricted	デルブ限定ドロップ	Items 画面(モッドの追加の窓)
+Incursion Drop-restricted	インカージョン限定ドロップ	Items 画面(モッドの追加の窓)
+Eater of Worlds	イーター・オブ・ワールズ	Items 画面(暗黙モッドの窓)
+Searing Exarch	シアリング・エグザーク	Items 画面(暗黙モッドの窓)
+Effective flask stats:	フラスコの実際の効果:	装備の窓(フラスコ)
+Effective tincture stats:	チンキの実際の効果:	装備の窓(チンキ)
+Graft 1	グラフト1	Items 画面
+Graft 2	グラフト2	Items 画面
+Notable positions (relative to entrance):	ノータブルの位置(入口からの順):	Items 画面(クラスタージュエル)
+Exceptional	希少	Skills 画面(サポートジェムの表示)
+Non-Exceptional	希少以外	Skills 画面(サポートジェムの表示)
+Remove this imbued support.	この Imbued Support を外します。	Skills 画面
+# of Empty Sockets:	空のソケットの数:	トレードの窓
+# of Links:	リンクの数:	トレードの窓
+Acceptable Range is: 1 to 10	入力できる範囲: 1〜10	トレードの窓
+Blocked Stats	除外する効果	トレードの窓
+Required Stats	必要な効果	トレードの窓
+Click to modify this stats weight multiplier.	クリックすると、この効果の重みの倍率を変更します。	トレードの窓
+Control + click to open in web-browser	Ctrl キーを押しながらクリックすると、ブラウザで開きます	トレードの窓
+Copy Current	現在の物を写す	トレードの窓
+Keep regular	通常のみ残す	トレードの窓
+Keep regular+presence	条件付きも残す	トレードの窓
+Corrupted Mods:	コラプトモッド:	トレードの窓
+Eldritch Mods:	エルドリッチモッド:	トレードの窓
+Scourge Mods:	スカージモッド:	トレードの窓
+Talisman Mods:	タリスマンモッド:	トレードの窓
+Currently sorting by:	現在の並べ替え:	トレードの窓
+Dagger: Rune Dagger	短剣: ルーンの短剣	トレードの窓
+One Handed Sword: Thrusting	片手剣: 刺突剣	トレードの窓
+Staff: Warstaff	スタッフ: ウォースタッフ	トレードの窓
+Jewel: Abyss	ジュエル: アビス	トレードの窓
+Shield: Armour	盾: アーマー	トレードの窓
+Shield: Armour/Energy Shield	盾: アーマー/エナジーシールド	トレードの窓
+Shield: Armour/Evasion	盾: アーマー/回避力	トレードの窓
+Shield: Energy Shield	盾: エナジーシールド	トレードの窓
+Shield: Evasion	盾: 回避力	トレードの窓
+Shield: Evasion/Energy Shield	盾: 回避力/エナジーシールド	トレードの窓
+Each page fetches up to 10 items.	1ページで、最大10個のアイテムを取得します。	トレードの窓
+Enter a valid trade URL	正しいトレード URL を入力してください	トレードの窓
+Execute	実行	トレードの窓
+Include all {} mods:	{}の全モッドを含める:	トレードの窓
+Include mods that could not have a weight calculated for them at weight 0.	重みを計算できなかったモッドも、重み 0 で含めます。	トレードの窓
+Jewel Slot:	ジュエルの欄:	トレードの窓
+Ring Slot:	指輪の欄:	トレードの窓
+Max Price:	最高価格:	トレードの窓
+Mirrored Items:	ミラー状態のアイテム:	トレードの窓
+Please Wait	お待ちください	トレードの窓
+Query Options	検索の設定	トレードの窓
+Requires an active Jewel Socket	有効なジュエルソケットが必要です	トレードの窓
+Score Breakdown:	点数の内訳:	トレードの窓
+Sorts the weights by the stats selected multiplied by a value	選択した効果に値を掛けて、重みの順に並べ替えます	トレードの窓
+Specify maximum number of item pages to retrieve per search from PoE Trade.	1回の検索で、トレードサイトから取得するページ数の上限を指定します。	トレードの窓
+Stat to Sort By:	並べ替えに使う効果:	トレードの窓
+You must log in to use the search feature	検索を使うには、ログインが必要です	トレードの窓
+Available Spectres:	選択できるスペクター:	スペクターの窓
+Spectres in Build:	ビルドのスペクター:	スペクターの窓
+Common:	共通:	比較画面
+Name (optional)	名前(省略可)	比較画面
+Mod Browser	モッドの一覧	条件設定画面
+# {} = # {}:	{}の数 = {}の数:	条件設定画面
+Ignore the effects of things which disable items, like Bringer of Rain	アイテムを無効にする効果を無視します(Bringer of Rain など)。	条件設定画面(説明)
+Overrides the automatically calculated total Life of your Spectres that can be taken before yours (used by Jinxed Juju).	自分より先にダメージを受けるスペクターのライフの合計を、自動で計算した値の代わりに使います(Jinxed Juju で使用)。	条件設定画面(説明)
+Vaal Rejuv. Totem	=Vaal Rejuvenation Totem	計算画面
+<No matches>	<一致する物がありません>	▼の一覧
+Main Hand weapon is not usable with this skill	メインハンドの武器では使用できません	左の一覧(スキルが無効な理由)
+Off Hand weapon is not usable with this skill	オフハンドの武器では使用できません	左の一覧(スキルが無効な理由)
+No usable weapon equipped	使用できる武器を装備していません	左の一覧(スキルが無効な理由)
+This skill is supported by more than one trigger	2つ以上のトリガーでサポートされています	左の一覧(スキルが無効な理由)
+This skill requires reserving Mana	マナのリザーブが必要です	左の一覧(スキルが無効な理由)
+This skill is requires you to be phasing	透明化が必要です	左の一覧(スキルが無効な理由)
+{*} requires recent kills	{}には、直近のキルが必要です	左の一覧(スキルが無効な理由)
+{*} requires Ignited enemies	{}には、発火状態の敵が必要です	左の一覧(スキルが無効な理由)
+Not enough {*} stages to trigger this skill	{}のステージが足りません	左の一覧(スキルが無効な理由)
+No {*} active skill found	{}で使うスキルがありません	左の一覧(スキルが無効な理由)
+No active skill for {*} found	{}で使うスキルがありません	左の一覧(スキルが無効な理由)
+DPS reported assuming Self-Cast	自分でキャストする想定の DPS です	左の一覧(スキルの注記)
+Triggered by a Crit from {*}	{}のクリティカルでトリガー	左の一覧(スキルの注記)
+Copy Config from Compare Build	比較するビルドから条件設定をコピー	比較画面
+Difference	差	比較画面
+Preview	プレビュー	ビルドの一覧
+Reset Node	ノードを元に戻す	Tree 画面
+Tattoo Count:	タトゥーの数:	Tree 画面
+Missing slot	欄がありません	トレードの窓
+Shrink with PoEURL	PoEURL で短縮	Tree 画面(書き出しの窓)
+PoEURL Shortener	PoEURL での短縮	Tree 画面(書き出しの窓)
+Sorting {}%	並べ替え中 {}%	Skills 画面(ジェムの欄)
+Chaos Golem	=Summon Chaos Golem	条件設定画面(公式データのジェムの名前)
+Stone Golem	=Summon Stone Golem	条件設定画面(公式データのジェムの名前)
+(empty)	(なし)	POE2: 比較画面
+All items:	全てのアイテム:	POE2: Items 画面
+Allocate	割り当て	POE2: Tree 画面
+Choose Attribute	能力値の選択	POE2: Tree 画面(窓の題)
+Copy Config Set	条件セットをコピー	POE2: 条件設定画面(条件セットの窓)
+Copy Item Set	装備セットをコピー	POE2: Items 画面(装備セットの窓)
+Copy Skill Set	スキル構成をコピー	POE2: Skills 画面(スキル構成の窓)
+Create Config Set	条件セットを作成	POE2: 条件設定画面(条件セットの窓)
+Create Item Set	装備セットを作成	POE2: Items 画面(装備セットの窓)
+Create Skill Set	スキル構成を作成	POE2: Skills 画面(スキル構成の窓)
+Create Custom Loadout	構成を個別に作成	POE2: 上の帯(構成の管理の窓)
+Manage Loadouts	構成の管理	POE2: 上の帯(構成の管理の窓)
+Enter name for new config set:	新しい条件セットの名前:	POE2: 条件設定画面(条件セットの窓)
+Enter name for new item set:	新しい装備セットの名前:	POE2: Items 画面(装備セットの窓)
+Enter name for new skill set:	新しいスキル構成の名前:	POE2: Skills 画面(スキル構成の窓)
+Currency Conversion rates are pulled from PoE Ninja	カレンシーの換算レートは、poe.ninja から取得します	POE2: トレードの窓
+Get Currency Conversion Rates	カレンシーの換算レートを取得	POE2: トレードの窓
+Default item quality:	アイテムの初期品質:	POE2: 設定画面
+Set the default quality that will be applied to newly created or pasted items.	新しく作成したアイテムと、貼り付けたアイテムに付ける品質の初期値です。	POE2: 設定画面(説明)
+Requires PoB to restart for it to take effect	PoB の再起動後に反映されます	POE2: 設定画面(説明)
+Not Corrupted	コラプト状態ではない	POE2: Skills 画面
+Corrupted Item	コラプト状態のアイテム	POE2: Items 画面
+Protect allocated nodes during search.	検索の時に、割り当て済みのノードを残します。	POE2: Tree 画面
+This can be useful if transforming certain notables would break your build.	一部のノータブルが変わると困る時に使用します。	POE2: Tree 画面
+Click to generate and copy a trade URL for searching for jewels in this list.	クリックすると、この一覧のジュエルを探すトレード URL を作成してコピーします。	POE2: Tree 画面
+Skill Cost	スキルのコスト	POE2: Tree 画面
+Sort by Attack Speed	アタックスピード順	POE2: スペクターの窓
+Sort by Base Damage	基礎ダメージ順	POE2: スペクターの窓
+Sort by Life + ES	ライフ+ES 順	POE2: スペクターの窓
+Sort by Total Resistance	耐性の合計順	POE2: スペクターの窓
+Sort by Spectre Reservation	スペクターのリザーブ順	POE2: スペクターの窓
+Spectres:	スペクター:	POE2: スペクターの窓
+Warning: resetting your passive tree cannot be undone.\n{*}	注意: パッシブツリーのリセットは、元に戻せません。\n{}	POE2: Tree 画面(リセットの窓)
+You can switch attributes quicker by holding hotkeys while allocating:\n{*}	次のキーを押しながら割り当てると、能力値を早く切り替えられます:\n{}	POE2: Tree 画面
+Uncap. Hit Chance	上限なしの命中率	POE2: 左の一覧
+%Inc Life	ライフ増加	POE2: 左の一覧
+Spell Evade Chance	スペル回避率	POE2: 左の一覧
+Spell Proj. Evade Chance	スペル投射物回避率	POE2: 左の一覧
++1 to Gem Level	ジェムレベル +1	POE2: Skills 画面
+-1 to Gem Level	ジェムレベル -1	POE2: Skills 画面
+Level:	レベル:	POE2: 窓
+Skills Repeat an additional Time	スキルは追加で1回繰り返す	条件設定画面(説明)
+This also applies {*} if the Keystone is Allocated	キーストーンを割り当てている時は、{}も適用します	条件設定画面(説明)
+The tree has been converted to {*}.	ツリーを {} に変換しました。	Tree 画面(Version の変換の窓)
+Note that some or all of the passives may have been de-allocated due to changes in the tree.	ツリーの変更により、一部または全てのパッシブの割り当てが外れている場合があります。	Tree 画面(Version の変換の窓)
+You can switch back to the old tree using the tree selector at the bottom left.	元のツリーには、左下のツリーの選択欄で戻せます。	Tree 画面(Version の変換の窓)
+Warning: some or all of the passives may be de-allocated due to changes in the tree.\n\nConvert will replace your current tree.\nCopy + Convert will backup your current tree.	注意: ツリーの変更により、一部または全てのパッシブの割り当てが外れる場合があります。\n\n「変換」は、現在のツリーを置き換えます。\n「コピーして変換」は、現在のツリーを残します。	Tree 画面(Version の変換の窓)
+Warning: some or all of the passives may be de-allocated due to changes in the tree.\n\nConvert will replace all trees that are not Version {*}.\nThis action cannot be undone.	注意: ツリーの変更により、一部または全てのパッシブの割り当てが外れる場合があります。\n\n「変換」は、Version {} ではない全てのツリーを置き換えます。\nこの操作は元に戻せません。	Tree 画面(Version の変換の窓)
+Quality ({} Modifiers)	品質({}モッド)	装備の窓(カタリストの品質)
+Are you sure you want to delete build:	次のビルドを削除しますか？	ビルドの一覧(削除の確認)
+Are you sure you want to delete folder:	次のフォルダを削除しますか？	ビルドの一覧(削除の確認)
+This cannot be undone.	この操作は元に戻せません。	ビルドの一覧(削除の確認)
+Speed	スピード	装備の窓(カタリストの品質)
+Caster	キャスター	装備の窓(カタリストの品質)
+Attribute	能力値	装備の窓(カタリストの品質)
+Resistance	耐性	装備の窓(カタリストの品質)
+Defense	防御	装備の窓(カタリストの品質)
+Elemental	元素	装備の窓(カタリストの品質)
+Critical	クリティカル	装備の窓(カタリストの品質)
 `;
     // <<UI_WORDS_END>>
     const UI_LUA = UI_WORDS.split('\n').filter((l) => l.includes('\t')).slice(1)
@@ -3098,6 +3353,12 @@ Error retrieving character list, try again (Response code: 429)	取得の回数�
 
     // Launch.lua の頭に入れる Lua(N: 名前、T: 効果の文の形、U: PoB 自体の言葉。どれも TSV)
     const LUA_BODY = String.raw`
+-- PoB の部品を作る。POE1 の PoB は new("X"):X(…)、POE2 の PoB は new("X", …) の形で作る(JBC_GAME は、このスクリプトが頭に入れる)
+JBC_New = function(className, ...)
+  if JBC_GAME == "poe2" then return new(className, ...) end
+  local o = new(className)
+  return o[className](o, ...)
+end
 local names, tmpl, cache = {}, {}, {}
 for en, ja in N:gmatch("([^\t\n]+)\t([^\n]+)") do names[en] = ja end
 for key, ja, slots in T:gmatch("([^\t\n]+)\t([^\t\n]+)\t([^\n]*)") do
@@ -3659,6 +3920,14 @@ local function tr(text)
     local j = plain(stripped)
     if j ~= stripped then res = pre .. j end
   end
+  -- 行の頭に字下げ(空白・タブ)がある文は、字下げを除いて日本語を引く
+  if res == text then
+    local lead, core = text:match("^([ \t]+)(%S.*)$")
+    if lead then
+      local j = tr(core)
+      if j ~= core then res = lead .. j end
+    end
+  end
   cache[text] = res
   return res
 end
@@ -3825,8 +4094,18 @@ JBC_ItemsLayout = function(tab)
     return
   end
   -- 「このビルドの装備の一覧」(とその下の「ユニークの一覧」)の右端を、「今の装備」の欄の右端にそろえる
-  c.itemList:SetAnchor("TOPRIGHT", tab.lastSlot, "BOTTOMRIGHT", 0, ITEMS_LIST_GAP)
-  if not tab.jbcRightRoot then tab.jbcRightRoot = new("Control"):Control(nil, { 0, 0, 0, 0 }) end
+  local gap = ITEMS_LIST_GAP
+  -- ジュエルのソケットが無い時は、「ツリー:」の行が一番下にあるので、その分だけ下げる(見出しが「ツリー:」の行と重ならないように)
+  local spec = c.specSelect
+  if spec and spec:IsShown() then
+    local _, sy = spec:GetPos()
+    local _, sh = spec:GetSize()
+    local _, ly = tab.lastSlot:GetPos()
+    local _, lh = tab.lastSlot:GetSize()
+    if sy + sh > ly + lh then gap = gap + sy + sh - ly - lh end
+  end
+  c.itemList:SetAnchor("TOPRIGHT", tab.lastSlot, "BOTTOMRIGHT", 0, gap)
+  if not tab.jbcRightRoot then tab.jbcRightRoot = JBC_New("Control", nil, { 0, 0, 0, 0 }) end
   local root = tab.jbcRightRoot
   -- 説明と貼り付けの案内は、右側の一番上にいつも出す(装備を表示している間も)
   local tipH = 0
@@ -4140,6 +4419,8 @@ end
 -- 条件設定画面のチェックマークの欄の名前(ConfigTab.lua と CheckBoxControl.lua を書き換えた所から使う)。
 -- 欄の左(幅228)に入らない日本語は、字を小さくして入れる
 JBC_FitCheck = function(o) o.jbcFit = 228; return o end
+-- (POE2 の PoB は、部品を new("CheckBoxControl", …) の形で作る)
+JBC_NewFit = function(...) return JBC_FitCheck(new(...)) end
 JBC_CheckLabel = function(self, x, y, size, label)
   local s = size
   if self.jbcFit and DrawStringWidth(s, "VAR", label) > self.jbcFit then
@@ -4321,7 +4602,7 @@ local function jbcSlotsFor(it, item)
   return r
 end
 local function jbcAddItem(it, raw)
-  local n = new("Item"):Item(raw)
+  local n = JBC_New("Item", raw)
   n:NormaliseQuality()
   it:AddItem(n, true)
   return n
@@ -5031,7 +5312,8 @@ end
 -- PoB は1つの窓に、装備の内容の後ろに、欄ごとの効果(「… will give you:」の行から)を足すので、効果の所を欄ごとに別の窓に移し、装備の内容の窓の右に並べる。
 -- PoB が窓を作り直した時(1行目が新しい物になる)だけ分け直す
 local function jbcIsEffectHead(text)
-  return type(text) == "string" and text:find("will give you:", 1, true) ~= nil
+  -- 文を折り返す所(JBC_WrapJa)で、見出しが先に日本語になっている(「この装備を〜に装着した場合:」など)
+  return type(text) == "string" and (text:find("will give you:", 1, true) ~= nil or text:find("した場合:", 1, true) ~= nil)
 end
 -- 窓の行を塊に分け直す(PoB は、塊の切れ目でだけ次の列に移る。右側は縦に回さないので、画面の高さに入らない時に、次の列に移せるようにする)
 local function jbcSetBlocks(tt, startNew)
@@ -5076,7 +5358,7 @@ local function jbcSplitDisplay(tab)
   -- 効果の窓: 見出し(3行まで)の後は、どの行でも次の列に移れるようにする
   local effects = {}
   for _, g in ipairs(groups) do
-    local e = new("Tooltip"):Tooltip()
+    local e = JBC_New("Tooltip")
     e.color = { 0.25, 0.62, 0.3 }
     for _, l in ipairs(g) do
       e.lines[#e.lines + 1] = { size = l.size, text = l.text, font = l.font, center = l.center, block = 1 }
@@ -5269,6 +5551,14 @@ local HIDEOUT_TIPS = {
   embraceMadnessActive = "隠れ家想定の時は、チェックマークを外した状態で計算します。",
   conditionFullLife = "隠れ家想定の時は、チェックマークを入れた状態で計算します(ライフをリザーブしている時は、外した状態で計算します)。",
 }
+-- POE2 の PoB は、チャージを使う3つの欄に「戦闘中だけ」の条件を付けていないので、計算方法「バフあり」でも効く(POE1 の PoB は付けている)。
+-- ゲーム画面の数字には入らないので、隠れ家想定では外す(2026-12-03 ゲーム画面の数字と合うことを確かめた)
+if JBC_GAME == "poe2" then
+  for _, var in ipairs({ "usePowerCharges", "useFrenzyCharges", "useEnduranceCharges" }) do
+    HIDEOUT_INPUT[var] = false
+    HIDEOUT_TIPS[var] = HIDEOUT_TIPS.embraceMadnessActive
+  end
+end
 local PNL_FONT, PNL_ROW, PNL_PAD = 14, 22, 8
 local PNL_FILE = "JapaneseBuildChecker_panel.txt"
 local PNL_LABELS = { "ボス想定", "隠れ家想定" }
@@ -5525,13 +5815,38 @@ local STAR_TIPS = {
     "^7(出血・発火・毒は、ゲーム画面では別に表示されます)。",
   },
 }
+-- POE2 の PoB の左の一覧(TextListControl)は、マウスを乗せている行を覚えないので、POE1 の PoB と同じ決め方で探す。
+-- 行の持ち主(プレイヤーかミニオンか)は、POE1 の行の actorName の代わりに、見出しの行(「Minion:」「Player:」)で決める
+local function jbcHoveredStatLine(sb)
+  if type(sb.list) ~= "table" or not sb.GetPos or not sb.GetSize then return nil end
+  if sb.IsShown and not sb:IsShown() then return nil end
+  local x, y = sb:GetPos()
+  local width, height = sb:GetSize()
+  local cx, cy = GetCursorPos()
+  if not (cx >= x + 2 and cx < x + width - 18 and cy >= y + 2 and cy < y + height - 2) then return nil end
+  local bar = sb.controls and sb.controls.scrollBar
+  local rowY = y - (bar and bar.offset or 0) + 2
+  local actor = "player"
+  for _, lineInfo in ipairs(sb.list) do
+    local h = lineInfo.height or 0
+    if h == 18 and type(lineInfo[1]) == "string" then
+      local t = lineInfo[1]:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")
+      if t == "Minion:" then actor = "minion" elseif t == "Player:" then actor = "player" end
+    end
+    if cy >= rowY and cy < rowY + h then
+      return { line = lineInfo, x = x, y = rowY, width = width, actorName = actor }
+    end
+    rowY = rowY + h
+  end
+  return nil
+end
 local function jbcDrawStarTip()
   if jbcMenu or (main.popups and main.popups[1]) then return end
   local b = main and main.mode == "BUILD" and main.modes and main.modes.BUILD
   local sb = b and b.controls and b.controls.statBox
-  -- PoB の一覧が、マウスを乗せている行を覚えている(TextListControl の hoveredLine。画面の座標)
-  local hl = sb and sb.hoveredLine
-  if not hl or type(hl.line) ~= "table" or hl.line.actorName ~= "player" or type(hl.line[1]) ~= "string" then return end
+  -- POE1 の PoB の一覧は、マウスを乗せている行を覚えている(TextListControl の hoveredLine。画面の座標)。POE2 は探す
+  local hl = sb and (sb.hoveredLine or jbcHoveredStatLine(sb))
+  if not hl or type(hl.line) ~= "table" or (hl.line.actorName or hl.actorName) ~= "player" or type(hl.line[1]) ~= "string" then return end
   local label = hl.line[1]:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):match("^(.-):$")
   local tip = label and STAR_TIPS[label]
   if not tip then return end
@@ -5808,18 +6123,28 @@ end
         say({ step: 'repoe', done: fetched, total: FILE_COUNT });
         return j;
       };
+      // 日本語のデータ。POE2 は、公式の日本語が出るまで無いので、無い時は空にする(ゲームの言葉は英語のまま、PoB の言葉だけ日本語にする。
+      // 公式の日本語が RePoE に入ると、24時間ごとの更新の確かめで作り直されて、ゲームの言葉も日本語になる)。
+      // POE2 の日本語の置き場所は、POE1 と同じ「/Japanese/」の形と見込んでいる(データが出たら確かめる)
+      const getJa = (p, empty) => (GAME === 'poe2'
+        ? get('/Japanese' + p).catch(() => { fetched += 1; say({ step: 'repoe', done: fetched, total: FILE_COUNT }); return empty; })
+        : get('/Japanese' + p));
+      // ファイルの名前がゲームで違う物(効果の文とジェム)
+      const P = GAME === 'poe2'
+        ? { st: '/stat_translations/stat_descriptions.json', ps: '/stat_translations/passive_skill_stat_descriptions.json', pa: '/stat_translations/passive_skill_aura_stat_descriptions.json', gm: '/skill_gems.json' }
+        : { st: '/stat_translations.json', ps: '/stat_translations/passive_skill.json', pa: '/stat_translations/passive_skill_aura.json', gm: '/gems.json' };
       const [stE, stJ, psE, psJ, paE, paJ, biE, biJ, gmE, gmJ, trE, trJ, icE, icJ, chE, chJ, unJ, moE, moJ, flE, flJ] = await Promise.all([
-        get('/stat_translations.json'), get('/Japanese/stat_translations.json'),
-        get('/stat_translations/passive_skill.json'), get('/Japanese/stat_translations/passive_skill.json'),
-        get('/stat_translations/passive_skill_aura.json'), get('/Japanese/stat_translations/passive_skill_aura.json'),
-        get('/base_items.json'), get('/Japanese/base_items.json'),
-        get('/gems.json'), get('/Japanese/gems.json'),
-        get('/passive_skill_trees/Default.json'), get('/Japanese/passive_skill_trees/Default.json'),
-        get('/item_classes.json'), get('/Japanese/item_classes.json'),
-        get('/characters.json'), get('/Japanese/characters.json'),
-        get('/Japanese/uniques.json'),
-        get('/mods.json'), get('/Japanese/mods.json'),
-        get('/flavour.json'), get('/Japanese/flavour.json')]);
+        get(P.st), getJa(P.st, []),
+        get(P.ps), getJa(P.ps, []),
+        get(P.pa), getJa(P.pa, []),
+        get('/base_items.json'), getJa('/base_items.json', {}),
+        get(P.gm), getJa(P.gm, {}),
+        get('/passive_skill_trees/Default.json'), getJa('/passive_skill_trees/Default.json', {}),
+        get('/item_classes.json'), getJa('/item_classes.json', {}),
+        get('/characters.json'), getJa('/characters.json', []),
+        getJa('/uniques.json', {}),
+        get('/mods.json'), getJa('/mods.json', {}),
+        get('/flavour.json'), getJa('/flavour.json', {})]);
       say({ step: 'building' });
 
       // 名前(ユニーク・ベースアイテム・アイテムの種類・ジェム・パッシブ・クラス。アセンダンシーはパッシブの名前に入っている)
@@ -6177,7 +6502,8 @@ end
     }
     // 対応表(保存する物)と、置き換えの Lua(スクリプトの中の物)を合わせる。
     // ホイールの設定をまだ入れていない時は、JBC_SCROLL_DEFAULT を入れる(ページの側で決めて渡す)
-    const makeHook = (tables) => 'do\n' + (opts && opts.scrollDefault ? 'JBC_SCROLL_DEFAULT = true\n' : '') + tables + 'local U = [==========[\n' + UI_LUA + ']==========]\n' + LUA_BODY + '\nend\n';
+    // どのゲームの PoB かを JBC_GAME で Lua に知らせる(ゲームごとに違う所で使う)
+    const makeHook = (tables) => 'do\nJBC_GAME = "' + GAME + '"\n' + (opts && opts.scrollDefault ? 'JBC_SCROLL_DEFAULT = true\n' : '') + tables + 'local U = [==========[\n' + UI_LUA + ']==========]\n' + LUA_BODY + '\nend\n';
 
     async function readCache() {
       try {
@@ -6382,6 +6708,13 @@ end
         ['elseif key == "v" and ctrl or key == "RIGHTBUTTON" and self.Object:IsMouseOver() then',
           'elseif key == "RIGHTBUTTON" and JBC_RightClickJa and not self.Object:IsMouseOver() then\n\t\treturn\n'
           + '\telseif key == "v" and ctrl or key == "RIGHTBUTTON" and self.Object:IsMouseOver() and not (JBC_RightClickJa and JBC_RightClickJa(self)) then'],
+        // POE2 の PoB(同じ所に「and not self.disableRightClickPaste」が付く)。POE2 の PoB は、メモの欄の右クリックの貼り付けを
+        // 止めている(disableRightClickPaste)が、右クリックのメニューは、その欄でも出す(貼り付けは、メニューで選んだ時だけ)
+        ['elseif key == "v" and ctrl or key == "RIGHTBUTTON" and self.Object:IsMouseOver() and not self.disableRightClickPaste then',
+          'elseif key == "RIGHTBUTTON" and JBC_RightClickJa and not self.Object:IsMouseOver() then\n\t\treturn\n'
+          + '\telseif key == "RIGHTBUTTON" and JBC_RightClickJa and JBC_RightClickJa(self) then\n'
+          + '\t\t-- (Japanese Build Checker) 右クリックのメニューを出した\n'
+          + '\telseif key == "v" and ctrl or key == "RIGHTBUTTON" and self.Object:IsMouseOver() and not self.disableRightClickPaste then'],
       ],
       // ユニークの DB: ファウルボーンのモッドの行の、つなぐ前の2つを残す
       itemDb: [
@@ -6398,6 +6731,9 @@ end
       dropDown: [
         ['local strippedLabel = StripEscapes(label)',
           'local strippedLabel = StripEscapes(label)\n\t\tif searchInfo.jbc and JBC_SearchValue then strippedLabel = JBC_SearchValue(strippedLabel) or strippedLabel end'],
+        // POE2 の PoB(色を付ける時に、label をそのまま使う)
+        ['SetDrawColor(1, 1, 0, 0.2)\n\t\tfor _, range in ipairs(searchInfo.ranges) do',
+          'SetDrawColor(1, 1, 0, 0.2)\n\t\tif searchInfo.jbc and JBC_SearchValue then label = JBC_SearchValue(label) or label end\n\t\tfor _, range in ipairs(searchInfo.ranges) do'],
       ],
       // Items 画面: 一覧を「今の装備」の下に並べ、縦に回せる長さを、一番下の一覧の下までにする
       itemsTab: [
@@ -6568,11 +6904,14 @@ end
       { label: 'Tooltip.lua', test: classFile('Tooltip'), apply: patchTooltip },
       { label: 'PassiveTreeView.lua', test: classFile('PassiveTreeView'), apply: (ot) => applyAll(ot, PATCHES.treeView) },
       // 計算画面の行の名前: 日本語が名前の欄に入らない時に字を小さくする(JBC_CalcLabel)
-      { label: 'CalcSectionControl.lua', test: classFile('CalcSectionControl'), apply: (ot) => ot.split('DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", ').join('JBC_CalcLabel(drawX + 132, lineY + 2, ') },
+      // (POE2 の PoB は、drawX ではなく x)
+      { label: 'CalcSectionControl.lua', test: classFile('CalcSectionControl'), apply: (ot) => ot.split('DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", ').join('JBC_CalcLabel(drawX + 132, lineY + 2, ').split('DrawString(x + 132, lineY + 2, "RIGHT_X", 16, "VAR", ').join('JBC_CalcLabel(x + 132, lineY + 2, ') },
       // 条件設定画面のチェックマークの欄の名前: 日本語が欄の左に入らない時に字を小さくする(JBC_FitCheck・JBC_CheckLabel)。
       // 計算の想定の切り替え(右上の枠): 隠れ家想定の時は、条件設定の値の一部(敵がボス?・エンブレースマッドネス・常にフルライフ状態)を
       // 置き換えて計算する(JBC_HideoutInput。ビルドの条件設定は変えない)
-      { label: 'ConfigTab.lua', test: classFile('ConfigTab'), apply: (ot) => once(ot.split('new("CheckBoxControl"):CheckBoxControl({"TOPLEFT",lastSection,"TOPLEFT"}, {234, 0, 18}, varData.label,').join('JBC_FitCheck(new("CheckBoxControl")):CheckBoxControl({"TOPLEFT",lastSection,"TOPLEFT"}, {234, 0, 18}, varData.label,'), CONFIG_INPUT_FIND, CONFIG_INPUT_REP) },
+      // (POE2 の PoB は、部品を new("CheckBoxControl", …) の形で作るので、JBC_NewFit で作る)
+      { label: 'ConfigTab.lua', test: classFile('ConfigTab'), apply: (ot) => once(ot.split('new("CheckBoxControl"):CheckBoxControl({"TOPLEFT",lastSection,"TOPLEFT"}, {234, 0, 18}, varData.label,').join('JBC_FitCheck(new("CheckBoxControl")):CheckBoxControl({"TOPLEFT",lastSection,"TOPLEFT"}, {234, 0, 18}, varData.label,')
+        .split('control = new("CheckBoxControl", {"TOPLEFT",lastSection,"TOPLEFT"}, {234, 0, 18}, varData.label,').join('control = JBC_NewFit("CheckBoxControl", {"TOPLEFT",lastSection,"TOPLEFT"}, {234, 0, 18}, varData.label,'), CONFIG_INPUT_FIND, CONFIG_INPUT_REP) },
       // 計算の想定の切り替え: 隠れ家想定の時は、計算方法を「バフあり」にする(左の一覧・窓・計算画面の全部)
       { label: 'CalcSetup.lua', test: (n) => /(^|\/)Modules\/CalcSetup\.lua$/.test(n), apply: (ot) => once(ot, 'if buffMode == "EFFECTIVE" then', 'if JBC_Hideout then buffMode = "BUFFED" end\n\tif buffMode == "EFFECTIVE" then') },
       // 隠れ家想定の時は、ダブルダメージとトリプルダメージを含めない(ゲーム画面の数字は含めないため)
@@ -6589,15 +6928,16 @@ end
       ];
     };
 
-    // POE1 のページを開いた時は、root.zip を待たずに対応表の用意を始める
+    // このスクリプトが動くゲームのページを開いた時は、root.zip を待たずに対応表の用意を始める
     let hookPromise = opts && opts.early ? getHook() : null;
     if (hookPromise) hookPromise.catch(() => { /* root.zip の時に扱う */ });
 
-    // broker の fetch を包む(相対の URL は pob.cool の URL で補う。POE1 の root.zip だけを書き換える)
+    // broker の fetch を包む(相対の URL は pob.cool の URL で補う。このスクリプトが動くゲームの root.zip だけを書き換える)
+    const ROOT_ZIP = new RegExp('/games/' + GAME + '/.+/root\\.zip(?:[?#]|$)');
     self.fetch = async function (input, init) {
       if (typeof input === 'string' && !/^[a-z][a-z0-9+.-]*:/i.test(input)) input = new URL(input, ORIGIN).href;
       const url = typeof input === 'string' ? input : (input && input.url) || String(input);
-      if (!/\/games\/poe1\/.+\/root\.zip(?:[?#]|$)/.test(url)) return origFetch(input, init);
+      if (!ROOT_ZIP.test(url)) return origFetch(input, init);
       if (!hookPromise) hookPromise = getHook();
       const resPromise = origFetch(input, init);
       // root.zip を読みながら、読んだ割合を起動中の帯に知らせる(対応表の用意と同時に進める)
@@ -6652,22 +6992,30 @@ end
   window.__jbcLog = log;
 
   // ---------------------------------------------------------------------------
-  // 起動中の帯(POE1 の画面だけ): 読み込みの進み具合と、利用者への知らせ(メモリ・アプリ版との違い)を、画面の上に表示する。
+  // 起動中の帯(このスクリプトが動くゲームの画面だけ): 読み込みの進み具合と、利用者への知らせ(メモリ・アプリ版との違い)を、画面の上に表示する。
   // PoB のビルドの画面が出たら「準備ができました」にし、OK を押すまで表示する(2026-12-03 ユーザーの指示。題は「Pob.cool（勝手に！）日本語翻訳ツール」)
   // ---------------------------------------------------------------------------
   // スクリプトの Version(帯の題の後ろに表示する)。Tampermonkey が教える値を使い、教えない時は、この値を使う
   // (上の @version を変える時は、ここも同じ値に変える)
-  const SCRIPT_VERSION = (typeof GM_info !== 'undefined' && GM_info && GM_info.script && GM_info.script.version) || '0.12.1';
+  const SCRIPT_VERSION = (typeof GM_info !== 'undefined' && GM_info && GM_info.script && GM_info.script.version) || '0.13.0';
   // 帯に表示する知らせ(どの利用者のビルドでも通じる言葉で書く)
   const BAR_NOTES = [
     'Web 版の PoB は、メモリを 2〜3GB 程度使用します。メモリを空ける時は、このタブを閉じてください。',
     'Web 版の PoB は、アプリ版の PoB と更新の時期が異なるため、ダメージなどの数値が一致しない場合があります。',
   ];
-  // POE1 の画面か。pob.cool の最初のページ(https://pob.cool/)の「Start for Path of Exile 1」は、ページを開き直さずに
-  // アドレスを /poe1 に変えるので、ページを開いた時だけで決めず、使う時に毎回アドレスを見る
-  const onPoe1 = () => /^\/poe1(?:\/|$)/.test(location.pathname);
-  // PoB のビルドの画面が出た時のタブの題名(後ろには、PoB からの知らせの見えない文字(U+200B〜U+200D・U+2060〜U+2064)が付くことがある)
-  const POB_TITLE = / - Path of Building[​-‍⁠-⁤]*$/;
+  // POE2 の画面でも動かすか(2026-12-03 ユーザーの指示で、Version 0.13.0 から動かす)。POE2 のゲームの言葉は、公式の日本語データが
+  // RePoE(repoe-fork/poe2)に出るまで英語で表示する
+  const POE2_READY = true;
+  // このスクリプトが動く画面のゲーム('poe1'・'poe2')。動かない画面では null。pob.cool の最初のページ(https://pob.cool/)の
+  // 「Start for Path of Exile 1/2」は、ページを開き直さずにアドレスを変えるので、ページを開いた時だけで決めず、使う時に毎回アドレスを見る
+  const onGame = () => {
+    if (/^\/poe1(?:\/|$)/.test(location.pathname)) return 'poe1';
+    if (POE2_READY && /^\/poe2(?:\/|$)/.test(location.pathname)) return 'poe2';
+    return null;
+  };
+  // PoB のビルドの画面が出た時のタブの題名(POE2 は後ろに「 (PoE2)」が付く。その後ろには、PoB からの知らせの見えない文字
+  // (U+200B〜U+200D・U+2060〜U+2064)が付くことがある)
+  const POB_TITLE = / - Path of Building(?: \(PoE2\))?[​-‍⁠-⁤]*$/;
   const barState = { dl: -1, dlDone: false, repoe: null, repoeDone: false, patched: false, ready: false, error: false, closed: true };
   let bar = null;
   let barWatch = 0;
@@ -6707,7 +7055,7 @@ end
       + 'background:rgba(31,41,51,0.96);border:3px solid #f7a400;border-radius:8px;color:#fff;font:18px/1.5 sans-serif;text-align:center;box-sizing:border-box;';
     // 1行目: 題・どのゲーム用か(将来 POE2 用も作るため)・スクリプトの Version
     const head = document.createElement('div');
-    head.textContent = 'Pob.cool（勝手に！）日本語翻訳ツール(POE1 用) ver' + SCRIPT_VERSION;
+    head.textContent = 'Pob.cool（勝手に！）日本語翻訳ツール(' + (onGame() === 'poe2' ? 'POE2' : 'POE1') + ' 用) ver' + SCRIPT_VERSION;
     head.style.cssText = 'font-size:15px;color:#ffd54f;margin-bottom:6px;';
     const text = document.createElement('div');
     const track = document.createElement('div');
@@ -6779,7 +7127,7 @@ end
     // ビルドの画面が出たら(タブの題名が「ビルド名 - Path of Building」になったら)「準備ができました」にする。
     // 帯は OK を押すまで表示する(最初のページなど、POE1 の画面から離れた時は閉じる)
     barWatch = setInterval(() => {
-      if (!onPoe1()) {
+      if (!onGame()) {
         closeBar(0);
         return;
       }
@@ -6793,7 +7141,7 @@ end
       }
     }, 300);
   };
-  if (onPoe1()) startBar();
+  if (onGame()) startBar();
 
   try {
     const bc = new BroadcastChannel('jbc-status');
@@ -6813,7 +7161,7 @@ end
   const SCROLL_KEY = 'jbc-scroll-default-done';
   let scrollDefault = false;
   const readScrollDefault = () => {
-    try { return onPoe1() && !window.localStorage.getItem(SCROLL_KEY); } catch (e) { return false; }
+    try { return onGame() && !window.localStorage.getItem(SCROLL_KEY); } catch (e) { return false; }
   };
   const markScrollDefault = () => {
     scrollDefault = false;
@@ -6827,11 +7175,12 @@ end
     let u = '';
     try { u = new URL(String(url), location.href).href; } catch (e) { /* 包まずに渡す */ }
     if (!BROKER.test(u)) return new OrigWorker(url, opts);
-    const early = onPoe1();
+    const game = onGame();
+    const early = !!game;
     scrollDefault = readScrollDefault();
-    // POE1 の PoB を起動する時は、起動中の帯を出す(最初のページから POE1 に変わった時も)
+    // このスクリプトが動くゲームの PoB を起動する時は、起動中の帯を出す(最初のページからゲームの画面に変わった時も)
     if (early) startBar();
-    const src ='import ' + JSON.stringify(u) + ';\n(' + workerMain.toString() + ')(' + JSON.stringify({ early, scrollDefault }) + ');\n';
+    const src ='import ' + JSON.stringify(u) + ';\n(' + workerMain.toString() + ')(' + JSON.stringify({ early, scrollDefault, game: game || 'poe1' }) + ');\n';
     const blobUrl = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
     log.push({ wrapped: u });
     return new OrigWorker(blobUrl, Object.assign({}, opts, { type: 'module' }));
@@ -7046,7 +7395,7 @@ end
   };
   const chipCss = (bg, fg) => 'display:block;width:48px;margin:0 auto 6px;padding:5px 0;border-radius:5px;font:bold 14px/1.3 sans-serif;text-align:center;background:' + bg + ';color:' + fg + ';';
   const renderChips = () => {
-    if (!onPoe1()) return;
+    if (!onGame()) return;
     if (!chipWrap) {
       chipWrap = document.createElement('div');
       chipKb = document.createElement('div');
@@ -7084,7 +7433,7 @@ end
   };
   // 日本語入力の状態は、押したキーで知る(ブラウザからは、キーが押されるまで読めない)
   window.addEventListener('keydown', (e) => {
-    if (!onPoe1() || !e.isTrusted) return;
+    if (!onGame() || !e.isTrusted) return;
     const inBox = !!(jaBox && e.target === jaBox.input);
     const target = pobTarget();
     const onPob = !inBox && !!target && (e.target === target || (e.target instanceof Node && target.contains(e.target)));
@@ -7101,7 +7450,7 @@ end
   // PoB からの知らせ(タブの題名の後ろの見えない文字)を読む: 入力欄を選んでいる間・右クリック
   const readTitle = () => {
     // POE1 の画面でない時(最初のページに戻った時など)は、入力の表示を外す
-    if (!onPoe1()) {
+    if (!onGame()) {
       if (chipWrap && chipWrap.isConnected) chipWrap.remove();
       return;
     }
